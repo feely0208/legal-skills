@@ -11,6 +11,10 @@ description: 证据目录/证据清单。以中国律师视角，根据当事人
 
 ### 第零步：收集案件信息
 
+**先读法律档案**：先读 `~/.deepwhale/深鲸法律档案.md`。不存在时，把仓库 `templates/法律档案.md` 复制过去并逐项问：角色、立场、执业地域、行文风格、风险偏好、升级链。档案里没填的，不要假设。重点取：立场、法院（各地目录样式微调）、复核人。
+
+之后再收集案件信息。
+
 在开始整理证据目录前，向用户确认以下信息（信息充分时直接开始）：
 
 #### 必须确认
@@ -134,57 +138,12 @@ python "<skill目录>/scripts/read_evidence.py" "证据文件路径" --output "/
 
 ### 第四步：生成JSON并输出全部文件
 
-证据目录整理完成后，将结果整理为 JSON（格式见下方），依次运行生成脚本。
+证据目录整理完成后，将结果整理为 JSON（字段结构见 `references/schema.md`），依次运行生成脚本。
 
-#### 4.1 准备证据目录JSON
+#### 5.1 准备证据目录JSON
 
-将证据目录保存到 `/tmp/evidence_catalog.json`，格式：
-
-```json
-{
-  "title": "证据目录——XXX诉XXX案",
-  "case_number": "（2026）XX民初XX号",
-  "court": "XX人民法院",
-  "submitting_party": "原告",
-  "party_name": "提交人姓名/公司名称",
-  "agent_name": "代理人姓名",
-  "submission_date": "2026年05月27日",
-  "contact_phone": "138XXXXXXXX",
-  "summary": {
-    "total_items": 5,
-    "total_pages": 23,
-    "original_count": 2,
-    "copy_count": 3,
-    "evidence_types_used": ["书证", "电子数据", "视听资料"],
-    "main_facts": [
-      "双方存在XX合同关系",
-      "被告未按约定履行付款义务",
-      "原告已履行合同义务"
-    ],
-    "notes": "本证据目录所附证据材料共23页，其中原件2份，复印件3份。"
-  },
-  "evidence_items": [
-    {
-      "id": 1,
-      "evidence_name": "《XX采购合同》",
-      "evidence_type": "书证",
-      "evidence_source": "原告自行保存",
-      "pages": 8,
-      "copies": 1,
-      "is_original": false,
-      "proof_purpose": "证明原被告双方于2025年3月1日签订了XX采购合同，约定被告向原告采购XX设备，总价款为人民币XX元，交货期为2025年6月1日。",
-      "remarks": ""
-    }
-  ],
-  "certification": "以上证据材料经本人核对，复印件与原件一致。"
-}
-```
-
-**JSON 注意事项**：
-- 所有中文双引号必须用 `「」` 或 `『』` 代替 `""`
-- `submitting_party`: `"原告"` 或 `"被告"`
-- `is_original`: `true` = 原件，`false` = 复印件
-- 证明目的中的法律文书名称用 `「」` 括起
+完整 JSON 字段结构已拆分至 `references/schema.md`（单一事实源，随包提供）。
+生成 JSON 前**必须完整读取**该文件；改字段时先改 schema.md，再同步脚本。
 
 #### 4.2 确定输出文件夹
 
@@ -221,7 +180,7 @@ python "<skill目录>/scripts/convert_to_pdf.py" \
 ```
 
 **PDF 转换说明**：
-- 脚本按 `docx2pdf (需要Windows上的Word)` → `LibreOffice` → `reportlab` 的优先级尝试
+- 脚本按 `docx2pdf（需要本机安装 Word，Windows/macOS 均可）` → `LibreOffice` → `reportlab` 的优先级尝试
 - 如果 Word 已安装，优先使用 `docx2pdf` 获得最佳转换效果
 - 如果所有方法都失败，会打印安装提示，此时仅交付 DOCX、MD 和思维导图文件
 
@@ -292,6 +251,21 @@ python "<skill目录>/scripts/convert_to_pdf.py" \
 | `scripts/generate_mindmap.py` | 生成思维导图（交互式.html + FreeMind .mm） |
 | `scripts/convert_to_pdf.py` | 将DOCX转换为PDF (.pdf) |
 
+Word 输出排版：黑体标题、仿宋正文、西文 Times New Roman（脚本内置，法院文书风格）；对外公文类排版走 `chinese-doc-formatter`（GB/T 9704）。
+
 ## 参考文件
 
 `references/evidence_catalog_guide.md` —— 证据目录格式规范、各类证据填写要点、法院提交指南、常见错误及注意事项。撰写证据目录时务必读取。
+
+## 来源核验（引用纪律）
+
+- 本技能产出文书中每一处法条/法释/案号引用，按《深鲸法律技能集·引用与核验规范》执行（仓库 `references/引用与核验规范.md`；`--only` 单技能安装见 `_deepwhale-shared/references/`；都缺失时按本节要点执行）；
+- 正文条号用汉字（第五百七十七条），表格/JSON 用阿拉伯（第577条）；
+- 交付前跑 `legal-cite-check`（同库安装时），随附 `引用来源台账.md`；
+- 拿不准的条文写「相关条文待核」，**绝不编造条号、文号、案号**。
+
+## 不做什么
+
+- **不编造证据编号、页码、份数**：缺失字段写【待补：xx】；
+- **不预判证据可采性**：目录只写证明目的，"能否被采纳"留给质证与法庭；
+- **原件核对不代劳**：复印件与原件的一致性由律师当庭核对，目录里只标注"复印件"属性。

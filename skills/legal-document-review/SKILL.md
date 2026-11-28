@@ -1,11 +1,13 @@
 ---
 name: legal-document-review
-description: 律师阅卷辅助工具。帮助律师系统化地阅读、分析、摘要案卷材料。适用场景："帮我阅卷"、"分析这份证据"、"整理案卷"、"写阅卷笔录"、"核对证据链"、"梳理案件事实"、"分析法律风险"。
+description: 【已弃用，保留归档】本技能是旧版阅卷辅助，功能已由 legal-evidence-review-notes（阅卷笔录，397 行+5 脚本+验收样例）承接。触发词命中时优先路由到 legal-evidence-review-notes；单份材料的快速分析可用 legal-evidence-examination（质证意见）或 legal-evidence-chain（证据链时间线）。本技能不再升级维护，仅为兼容旧调用保留。
 metadata:
   author: user
-  version: "1.0.0"
+  version: "1.0.0-deprecated"
   argument-hint: <文件或目录路径>
 ---
+
+> ⚠️ **本技能已弃用（2026-11-28）**：完整阅卷请用 `legal-evidence-review-notes`；单份材料分析请用 `legal-evidence-examination`；证据链核对请用 `legal-evidence-chain`。以下原文仅供旧调用兼容，不再维护。
 
 # 律师阅卷技能
 

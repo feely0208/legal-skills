@@ -31,3 +31,8 @@ python3 scripts/check_citations.py fixtures/case-01.md --strict; echo $?
 ```
 
 应输出 `1`（存在 material 错误），而普通模式退出码为 `0`。
+
+## 其他检查点
+
+1. `citations.md` 尾部带固定声明「AI 辅助生成，需承办律师复核」；
+2. 报告保留「本报告只对离线索引负责……」与「索引内通过 ≠ 该条适用于本案」两行提示。

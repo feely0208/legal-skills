@@ -213,7 +213,7 @@ def generate_contract(data, output_path):
 
     # 页脚声明
     add_para(doc, "", font_size=10, space_after=12)
-    add_para(doc, "本合同由AI法律草拟系统生成，仅供参考，建议律师复核后使用。",
+    add_para(doc, "本合同由AI法律草拟系统生成，仅供参考，AI 辅助生成，需承办律师复核。",
              font_cn="仿宋", font_size=9,
              color=RGBColor(0xAA, 0xAA, 0xAA),
              alignment=WD_ALIGN_PARAGRAPH.CENTER)

@@ -275,9 +275,36 @@ def generate_report(data, output_path):
 
     doc.add_page_break()
 
+    # ====== 适用法律清单 ======
+    add_heading_cn(doc, "一、适用法律清单", level=1)
+    laws = data.get("applicable_laws", [])
+    profile = data.get("contract_profile", {})
+    if profile:
+        add_para(doc, "合同画像：" + "；".join(f"{k}={v}" for k, v in profile.items() if v not in (None, "", [], False)), font_size=9.5, color=RGBColor(0x55, 0x55, 0x55))
+    if laws:
+        t = doc.add_table(rows=1, cols=5)
+        t.style = "Table Grid"
+        heads = ["法律", "层级", "地域", "关键条文", "适用理由"]
+        for i, h in enumerate(heads):
+            c = t.rows[0].cells[i]; c.text = ""
+            r = c.paragraphs[0].add_run(h); r.bold = True; r.font.size = Pt(9)
+            r.font.name = "黑体"; r._element.rPr.rFonts.set(qn('w:eastAsia'), "黑体")
+        for law in laws:
+            cells = t.add_row().cells
+            vals = [law.get("law", ""), law.get("level", ""), law.get("scope", ""), "、".join(law.get("key_articles", [])) or "全文", law.get("why", "")]
+            for i, v in enumerate(vals):
+                cells[i].text = ""
+                r = cells[i].paragraphs[0].add_run(str(v)); r.font.size = Pt(8.5)
+                r.font.name = "宋体"; r._element.rPr.rFonts.set(qn('w:eastAsia'), "宋体")
+    else:
+        add_para(doc, "未提供适用法律清单。按技能要求，应先运行 law_router.py 生成后再审阅。", font_size=10, color=COLORS["red"])
+    add_para(doc, "条号与效力以国家法律法规数据库现行文本为准；地方规定只在对应地域适用。", font_size=8.5, color=RGBColor(0x88, 0x88, 0x88))
+
+    doc.add_page_break()
+
     # ====== 摘要 ======
     s = data.get("summary", {})
-    add_heading_cn(doc, "一、审阅摘要", level=1)
+    add_heading_cn(doc, "二、审阅摘要", level=1)
 
     overall = s.get("overall_risk", "—")
     signability = s.get("signability", "—")
@@ -335,13 +362,13 @@ def generate_report(data, output_path):
 
     # ====== 风险汇总表 ======
     doc.add_page_break()
-    add_heading_cn(doc, "二、风险汇总表", level=1)
+    add_heading_cn(doc, "三、风险汇总表", level=1)
     findings = data.get("findings", [])
     build_summary_table(doc, findings)
 
     # ====== 逐条审阅 ======
     doc.add_page_break()
-    add_heading_cn(doc, "三、逐条审阅意见", level=1)
+    add_heading_cn(doc, "四、逐条审阅意见", level=1)
 
     # 图例
     add_para(doc, "【颜色图例】", bold=True, font_size=10, font_cn="黑体")
@@ -359,9 +386,31 @@ def generate_report(data, output_path):
     for f in findings:
         add_finding_section(doc, f)
 
+    # ====== 商业风险（无法条依据） ======
+    doc.add_page_break()
+    add_heading_cn(doc, "五、商业风险（无法条依据）", level=1)
+    commercial_risks = data.get("commercial_risks", [])
+    if commercial_risks:
+        add_para(doc, "以下为无直接法条、属于不公平/不利/难执行的商业性风险，与法律问题分节呈现。",
+                 font_size=10, color=COLORS["orange"])
+        cr_table = doc.add_table(rows=1, cols=3)
+        cr_table.style = "Table Grid"
+        cr_table.alignment = WD_TABLE_ALIGNMENT.CENTER
+        cr_headers = ["涉及条款", "问题描述", "建议"]
+        cr_cells = cr_table.rows[0].cells
+        for i, h in enumerate(cr_headers):
+            cr_cells[i].text = h
+        for r in commercial_risks:
+            row = cr_table.add_row()
+            row.cells[0].text = str(r.get("clause", "—"))
+            row.cells[1].text = str(r.get("issue", ""))
+            row.cells[2].text = str(r.get("suggestion", ""))
+    else:
+        add_para(doc, "本合同未发现无法条依据的商业风险。", font_size=10.5)
+
     # 页脚
     add_para(doc, "", font_size=6, space_after=12)
-    add_para(doc, "本报告由AI法律审阅系统生成，仅供律师参考，不构成正式法律意见。",
+    add_para(doc, "本报告由AI法律审阅系统生成，仅供律师参考，不构成正式法律意见。AI 辅助生成，需承办律师复核。",
              font_size=8, color=RGBColor(0x99, 0x99, 0x99),
              alignment=WD_ALIGN_PARAGRAPH.CENTER)
     add_para(doc, f'生成时间：{datetime.now().strftime("%Y年%m月%d日 %H:%M")}',

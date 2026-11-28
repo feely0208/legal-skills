@@ -207,7 +207,7 @@ def generate_md(data, output_path):
     lines.append("")
 
     lines.append("---")
-    lines.append(f'*本文件由AI法律质证系统生成，生成时间：{datetime.now().strftime("%Y年%m月%d日 %H:%M")}，仅供律师参考，不构成正式法律意见。*')
+    lines.append(f'*本文件由AI法律质证系统生成，生成时间：{datetime.now().strftime("%Y年%m月%d日 %H:%M")}，仅供律师参考，不构成正式法律意见。AI 辅助生成，需承办律师复核。*')
 
     content = '\n'.join(lines)
     with open(output_path, 'w', encoding='utf-8') as f:

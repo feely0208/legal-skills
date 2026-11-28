@@ -40,7 +40,26 @@ def generate_md(data, output_path):
     lines.append("")
 
     # 摘要
-    lines.append("## 一、审阅摘要")
+    lines.append("## 一、适用法律清单")
+    lines.append("")
+    laws = data.get("applicable_laws", [])
+    profile = data.get("contract_profile", {})
+    if profile:
+        lines.append("**合同画像**：" + "；".join(f"{k}={v}" for k, v in profile.items() if v not in (None, "", [], False)))
+        lines.append("")
+    if laws:
+        lines.append("| 法律 | 层级 | 地域 | 关键条文 | 适用理由 |")
+        lines.append("|---|---|---|---|---|")
+        for law in laws:
+            lines.append("| {law} | {level} | {scope} | {arts} | {why} |".format(
+                law=law.get("law", ""), level=law.get("level", ""), scope=law.get("scope", ""),
+                arts="、".join(law.get("key_articles", [])) or "全文", why=law.get("why", "")))
+    else:
+        lines.append("> 未提供适用法律清单。按技能要求，应先运行 law_router.py。")
+    lines.append("")
+    lines.append("> 条号与效力以国家法律法规数据库现行文本为准；地方规定只在对应地域适用。")
+    lines.append("")
+    lines.append("## 二、审阅摘要")
     lines.append("")
     overall = summary.get("overall_risk", "—")
     signability = summary.get("signability", "—")
@@ -55,6 +74,8 @@ def generate_md(data, output_path):
     lines.append(f"| 整体风险等级 | {risk_emoji} **{overall}** |")
     lines.append(f"| 签约可行性 | {signability} |")
     lines.append(f"| 发现问题总数 | {total} 项（🔴 {rc} 项漏洞 + 🟠 {oc} 项风险 + 🟢 {gc} 项建议）|")
+    cr = data.get("commercial_risks", [])
+    lines.append(f"| 商业风险（无法条依据） | {len(cr)} 项（见第五节，与法律问题分节呈现、不混写）|")
     lines.append("")
 
     brief = summary.get("brief", "")
@@ -93,7 +114,7 @@ def generate_md(data, output_path):
     lines.append("")
 
     # 风险汇总表
-    lines.append("## 二、风险汇总表")
+    lines.append("## 三、风险汇总表")
     lines.append("")
     lines.append("| 序号 | 类别 | 涉及条款 | 问题概述 | 风险等级 | 紧急程度 |")
     lines.append("|------|------|---------|---------|---------|---------|")
@@ -106,7 +127,7 @@ def generate_md(data, output_path):
     lines.append("")
 
     # 逐条审阅意见
-    lines.append("## 三、逐条审阅意见")
+    lines.append("## 四、逐条审阅意见")
     lines.append("")
 
     lines.append("> **颜色图例**：🔴 漏洞/缺陷 | 🟠 风险提醒 | 🔵 法律依据 | 🟢 修改建议")
@@ -180,10 +201,25 @@ def generate_md(data, output_path):
         lines.append("---")
         lines.append("")
 
+    # 商业风险（无法条依据）
+    lines.append("## 五、商业风险（无法条依据）")
+    lines.append("")
+    if cr:
+        lines.append("> 以下为无直接法条、属于不公平/不利/难执行的商业性风险，与法律问题分节呈现。")
+        lines.append("")
+        lines.append("| 涉及条款 | 问题描述 | 建议 |")
+        lines.append("|------|------|------|")
+        for r in cr:
+            lines.append(f'| {r.get("clause", "—")} | {r.get("issue", "")} | {r.get("suggestion", "")} |')
+        lines.append("")
+    else:
+        lines.append("> 本合同未发现无法条依据的商业风险。")
+        lines.append("")
+
     # 页脚
     lines.append("")
     lines.append("---")
-    lines.append(f'*本报告由AI法律审阅系统生成，生成时间：{datetime.now().strftime("%Y年%m月%d日 %H:%M")}，仅供律师参考，不构成正式法律意见。*')
+    lines.append(f'*本报告由AI法律审阅系统生成，生成时间：{datetime.now().strftime("%Y年%m月%d日 %H:%M")}，仅供律师参考，不构成正式法律意见。AI 辅助生成，需承办律师复核。*')
 
     content = '\n'.join(lines)
     with open(output_path, 'w', encoding='utf-8') as f:

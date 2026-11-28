@@ -50,11 +50,19 @@ def generate_freemind(data, output_path):
         emoji = '\U0001F534' if cat == "red" else '\U0001F7E0' if cat == "orange" else '\U0001F7E2'
         lines.append(f'<node TEXT="{emoji} {cat_label} ({len(items)}项)" COLOR="{color}">')
         for item in items:
-            xml_text = escape_xml('第{item["id"]}条: {item["title"]}'.format(item=item))
+            xml_text = escape_xml(f'第{item["id"]}条: {item["title"]}')
             lines.append(f'<node TEXT="{xml_text}" COLOR="{color}">')
             lines.append(f'<node TEXT="风险等级: {item.get("risk_level", "—")} | 紧急程度: {item.get("urgency", "—")}"/>')
             lines.append(f'<node TEXT="{escape_xml(item.get("description", "")[:120])}"/>')
             lines.append('</node>')
+        lines.append('</node>')
+
+    # 商业风险（无法条依据）
+    commercial_risks = data.get("commercial_risks", [])
+    if commercial_risks:
+        lines.append(f'<node TEXT="🟠 商业风险（无法条依据） ({len(commercial_risks)}项)" COLOR="{COLOR_MAP["orange"]}">')
+        for r in commercial_risks:
+            lines.append(f'<node TEXT="{escape_xml(str(r.get("clause", "—")) + "：" + str(r.get("issue", "")))}"/>')
         lines.append('</node>')
 
     # 谈判底线

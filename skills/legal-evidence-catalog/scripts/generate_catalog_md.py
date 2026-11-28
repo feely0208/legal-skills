@@ -126,7 +126,7 @@ def generate_markdown(data, output_path):
     # Footer
     lines.append("---")
     lines.append("")
-    lines.append(f"*本文件由AI法律证据系统生成，仅供律师参考。建议经执业律师复核后使用。*")
+    lines.append(f"*本文件由AI法律证据系统生成，仅供律师参考。AI 辅助生成，需承办律师复核。*")
     lines.append(f"*生成时间：{date_str}*")
 
     content = "\n".join(lines)

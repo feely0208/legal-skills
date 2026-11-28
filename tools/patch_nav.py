@@ -15,7 +15,6 @@ HOME = '<a href="index.html" data-zh="← 返回首页" data-en="← Home">← �
 HOME_PLAIN = '<a href="index.html">首页</a>'
 MCP = '<a href="mcp.html" data-zh="插件 MCP" data-en="Plugin MCP">插件 MCP</a>'
 MCP_PLAIN = '<a href="mcp.html">插件 MCP</a>'
-COMMITTEE = '<a href="committees.html" data-zh="律协专委" data-en="Bar Committees">律协专委</a>'
 
 
 def patch(s: str) -> tuple[str, list[str]]:
@@ -30,17 +29,6 @@ def patch(s: str) -> tuple[str, list[str]]:
     elif HOME_PLAIN in s and 'nav class="nav"' in s:
         s = s.replace(HOME_PLAIN, HOME_PLAIN + "\n  " + LEGAL_MAIN.replace(' data-zh="法律专区" data-en="Legal"', ''), 1)
         notes.append("nav:after-home")
-    # 1.5) 律协专委（紧跟法律专区）
-    if 'committees.html' not in s:
-        plain_rel = '<a href="legal.html">法律专区</a>'
-        plain_abs = '<a href="/legal.html">法律专区</a>'
-        if LEGAL_MAIN in s:
-            s = s.replace(LEGAL_MAIN, LEGAL_MAIN + "\n    " + COMMITTEE, 1); notes.append("after-legal:committee")
-        elif plain_rel in s:
-            s = s.replace(plain_rel, plain_rel + "\n    " + COMMITTEE.replace(' data-zh="律协专委" data-en="Bar Committees"', ''), 1); notes.append("after-legal:committee")
-        elif plain_abs in s:
-            s = s.replace(plain_abs, plain_abs + "\n    " + COMMITTEE.replace(' data-zh="律协专委" data-en="Bar Committees"', '').replace('href="committees.html"', 'href="/committees.html"'), 1); notes.append("after-legal:committee")
-
     # 2) 下拉菜单里的「法律插件」
     if 'href="plugins.html#legal"' not in s:
         if MCP in s:

@@ -225,7 +225,7 @@ def generate_catalog(data, output_path):
 
     # Footer
     add_para(doc, "", font_size=6, space_after=8)
-    add_para(doc, "本文件由AI法律证据系统生成，仅供律师参考。建议经执业律师复核后使用。",
+    add_para(doc, "本文件由AI法律证据系统生成，仅供律师参考。AI 辅助生成，需承办律师复核。",
              font_size=8, color=RGBColor(0x99, 0x99, 0x99),
              alignment=WD_ALIGN_PARAGRAPH.CENTER)
     add_para(doc, f'生成时间：{datetime.now().strftime("%Y年%m月%d日 %H:%M")}',

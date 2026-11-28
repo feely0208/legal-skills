@@ -11,6 +11,10 @@ description: 律师阅卷笔录。以中国律师视角，全面阅读案卷材�
 
 ### 第零步：收集案件信息
 
+**先读法律档案**：先读 `~/.deepwhale/深鲸法律档案.md`。不存在时，把仓库 `templates/法律档案.md` 复制过去并逐项问：角色、立场、执业地域、行文风格、风险偏好、升级链。档案里没填的，不要假设。重点取：阅卷视角（代理原告/被告）、保密要求、交付对象。
+
+之后再收集案件信息。
+
 在开始阅卷分析前，向用户确认以下信息（信息充分时直接开始）：
 
 #### 必须确认
@@ -206,95 +210,12 @@ YYYY年MM月DD日  →  事件描述（来源：诉状/答辩状/证据X）
 
 ### 第五步：生成JSON并输出全部文件
 
-阅卷分析完成后，将结果整理为 JSON（格式见下方），依次运行生成脚本。
+阅卷分析完成后，将结果整理为 JSON（字段结构见 `references/schema.md`），依次运行生成脚本。
 
 #### 5.1 准备阅卷笔录JSON
 
-将阅卷结果保存到 `/tmp/review_notes.json`，格式：
-
-```json
-{
-  "title": "阅卷笔录——XXX诉XXX案",
-  "case_number": "（2026）XX民初XX号",
-  "court": "XX人民法院",
-  "case_cause": "XX纠纷",
-  "reviewer_name": "阅卷律师/代理人姓名",
-  "reviewer_firm": "XX律师事务所",
-  "reviewer_role": "plaintiff",
-  "review_date": "2026年05月28日",
-  "trial_stage": "一审",
-  "trial_procedure": "普通程序",
-  "court_hearing": "已开庭",
-  "plaintiff_name": "原告全称",
-  "defendant_name": "被告全称",
-  "third_parties": ["第三人全称"],
-  "summary": {
-    "core_facts": "（300字内核心事实摘要）",
-    "total_documents": 15,
-    "document_categories": {
-      "诉状类": 3,
-      "程序文书类": 5,
-      "证据材料类": 6,
-      "庭审材料类": 1
-    },
-    "key_events": [
-      {"date": "2025-03-01", "event": "双方签订XX合同", "source": "证据1《XX合同》"},
-      {"date": "2025-06-01", "event": "被告未按约定付款", "source": "起诉状第2页、证据3银行流水"}
-    ],
-    "dispute_focus": [
-      "合同是否有效",
-      "被告是否构成违约",
-      "违约金计算方式"
-    ],
-    "evidence_assessment": {
-      "plaintiff_evidence_strength": "较充分",
-      "defendant_evidence_strength": "不足",
-      "key_gaps": ["缺少XX关键证据", "证据X为复印件需补强"]
-    },
-    "legal_analysis": {
-      "claim_basis": "《中华人民共和国民法典》第577条（违约责任）",
-      "defense_anticipated": ["诉讼时效抗辩", "合同无效抗辩"],
-      "relevant_cases": ["(2024)最高法民终XX号：类似违约纠纷的裁判规则"]
-    },
-    "risk_assessment": {
-      "fact_risk": "中",
-      "legal_risk": "低",
-      "evidence_risk": "中",
-      "procedure_risk": "低",
-      "enforcement_risk": "中"
-    },
-    "next_steps": [
-      "补充XX银行转账记录原件",
-      "申请调查令调取XX材料",
-      "准备证人XX出庭作证申请",
-      "建议庭前调解"
-    ],
-    "overall_conclusion": "综合阅卷分析，本案原告主张的事实基本清楚，证据体系较完整，但XX证据需进一步补强。建议尽快完成补充举证，为庭审做好充分准备。"
-  },
-  "procedure_checklist": [
-    {"item": "管辖权", "status": "无异议", "note": "被告住所地在受诉法院辖区内"},
-    {"item": "诉讼时效", "status": "未届满", "note": "最后一次催款日期为2025年12月1日"},
-    {"item": "举证期限", "status": "截止2026年6月15日", "note": "需在此之前完成全部举证"},
-    {"item": "财产保全", "status": "已申请", "note": "已冻结被告银行账户XX元"},
-    {"item": "当事人适格", "status": "适格", "note": ""}
-  ],
-  "party_claims_comparison": [
-    {
-      "issue": "合同是否有效",
-      "plaintiff_claim": "合同经双方签字盖章，合法有效",
-      "defendant_claim": "合同存在重大误解，应予以撤销",
-      "related_evidence": "证据1《XX合同》",
-      "analysis": "合同形式要件齐全，被告未举证证明重大误解"
-    }
-  ]
-}
-```
-
-**JSON 注意事项**：
-- 所有中文双引号必须用 `「」` 或 `『』` 代替 `""`
-- `reviewer_role`: `"plaintiff"` = 代理原告方，`"defendant"` = 代理被告方
-- 日期格式统一为 `YYYY年MM月DD日`
-- 风险评估等级取值：`"高"` / `"中"` / `"低"`
+完整 JSON 字段结构已拆分至 `references/schema.md`（单一事实源，随包提供）。
+生成 JSON 前**必须完整读取**该文件；改字段时先改 schema.md，再同步脚本。
 
 #### 5.2 确定输出文件夹
 
@@ -331,7 +252,7 @@ python "<skill目录>/scripts/convert_to_pdf.py" \
 ```
 
 **PDF 转换说明**：
-- 脚本按 `docx2pdf (需Windows上安装Word)` → `LibreOffice` → `reportlab` 的优先级尝试
+- 脚本按 `docx2pdf（需要本机安装 Word，Windows/macOS 均可）` → `LibreOffice` → `reportlab` 的优先级尝试
 - 如果 Word 已安装，优先使用 `docx2pdf` 获得最佳转换效果
 - 如果所有方法都失败，会打印安装提示，此时仅交付 DOCX、MD 和思维导图文件
 
@@ -392,6 +313,22 @@ python "<skill目录>/scripts/convert_to_pdf.py" \
 | `scripts/generate_mindmap.py` | 生成思维导图（交互式.html + FreeMind .mm） |
 | `scripts/convert_to_pdf.py` | 将DOCX转换为PDF (.pdf) |
 
+Word 输出排版：黑体标题、仿宋正文、西文 Times New Roman（脚本内置，法院文书风格）；对外公文类排版走 `chinese-doc-formatter`（GB/T 9704）。
+
 ## 参考文件
 
 `references/review_notes_guide.md` —— 阅卷笔录格式规范、案卷材料分类审查要点、实务策略指引、常见错误及注意事项。撰写阅卷笔录时务必读取。
+
+## 来源核验（引用纪律）
+
+- 本技能产出文书中每一处法条/法释/案号引用，按《深鲸法律技能集·引用与核验规范》执行（仓库 `references/引用与核验规范.md`；`--only` 单技能安装见 `_deepwhale-shared/references/`；都缺失时按本节要点执行）；
+- 正文条号用汉字（第五百七十七条），表格/JSON 用阿拉伯（第577条）；
+- 交付前跑 `legal-cite-check`（同库安装时），随附 `引用来源台账.md`；
+- 拿不准的条文写「相关条文待核」，**绝不编造条号、文号、案号**。
+
+## 不做什么
+
+- **不做证据真伪鉴定**：笔迹、印章、电子数据真实性鉴定另委托鉴定机构，笔录只记录存疑点；
+- **阅卷笔录不对外提供**：阅卷笔录受律师—当事人保密特权保护，不得交给对方或第三人；
+- **不替代证据目录**：需要正式证据目录找 `legal-evidence-catalog`；
+- **不写"结论式"定性**：阅卷笔录记录事实与疑点，定性结论由承办律师作出。

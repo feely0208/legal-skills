@@ -1,0 +1,138 @@
+{
+  "version": "2026.11",
+  "note": "按合同事实属性路由适用法律；条号与效力以国家法律法规数据库现行文本为准。",
+  "always": [
+    {"law": "中华人民共和国民法典", "level": "法律", "scope": "全国", "key_articles": ["470", "496-498", "509", "577", "584-588", "590"], "why": "合同订立、效力、履行、违约、解除、争议的基础规范"},
+    {"law": "中华人民共和国民事诉讼法", "level": "法律", "scope": "全国", "key_articles": ["35"], "why": "约定管辖与争议解决"},
+    {"law": "中华人民共和国仲裁法", "level": "法律", "scope": "全国", "key_articles": ["16", "18"], "why": "仲裁条款的成立与有效性"}
+  ],
+  "domains": [
+    {
+      "id": "gov-procurement",
+      "name": "政府采购",
+      "when": {"funding": "fiscal", "buyer_type": ["government", "public-institution", "social-org"]},
+      "laws": [
+        {"law": "中华人民共和国政府采购法", "level": "法律", "scope": "全国", "key_articles": ["41", "42", "43", "46", "47", "48", "49", "50"], "why": "采购程序、合同签订、验收、公告备案、分包、追加与终止"},
+        {"law": "中华人民共和国政府采购法实施条例", "level": "行政法规", "scope": "全国", "key_articles": ["45", "48", "50"], "why": "验收书、履约保证金上限10%、合同公告2个工作日"}
+      ],
+      "notes": ["合同必备条款与采购文件一致性", "验收组织与验收书", "合同公告与备案", "分包与追加10%限制"]
+    },
+    {
+      "id": "gov-procurement-tender",
+      "name": "政府采购招标",
+      "when": {"funding": "fiscal", "buyer_type": ["government", "public-institution", "social-org"], "procurement_method": "tender"},
+      "laws": [
+        {"law": "政府采购货物和服务招标投标管理办法（财政部令第87号）", "level": "部门规章", "scope": "全国", "key_articles": ["11", "20", "38", "69-76", "85"], "why": "招标文件、合同签订30日、合同必备内容、验收、及时支付、期间计算"}
+      ]
+    },
+    {
+      "id": "gov-procurement-nontender",
+      "name": "政府采购非招标方式",
+      "when": {"funding": "fiscal", "buyer_type": ["government", "public-institution", "social-org"], "procurement_method": ["competitive-consultation", "negotiation", "inquiry", "single-source"]},
+      "laws": [
+        {"law": "政府采购非招标采购方式管理办法（财政部令第74号）", "level": "部门规章", "scope": "全国", "key_articles": [], "why": "竞争性谈判、询价、单一来源的程序与合同要求"},
+        {"law": "政府采购竞争性磋商采购方式管理暂行办法（财库〔2014〕214号）", "level": "规范性文件", "scope": "全国", "key_articles": [], "why": "竞争性磋商的程序与合同要求"}
+      ]
+    },
+    {
+      "id": "zhejiang-procurement",
+      "name": "浙江省政府采购标准",
+      "when": {"funding": "fiscal", "region": "zhejiang"},
+      "laws": [
+        {"law": "浙江省财政厅关于公布浙江省政府集中采购目录及标准（2023年版）的通知（浙财采监〔2022〕13号）", "level": "地方规范性文件", "scope": "浙江省", "key_articles": [], "why": "分散采购限额50万元、公开招标400万元、集中采购目录"}
+      ]
+    },
+    {
+      "id": "construction",
+      "name": "建设工程与安装",
+      "when": {"subject": ["construction", "works"]},
+      "laws": [
+        {"law": "中华人民共和国建筑法", "level": "法律", "scope": "全国", "key_articles": [], "why": "施工许可、资质、质量与安全"},
+        {"law": "中华人民共和国招标投标法", "level": "法律", "scope": "全国", "key_articles": [], "why": "工程建设项目招标"},
+        {"law": "建设工程质量管理条例", "level": "行政法规", "scope": "全国", "key_articles": [], "why": "质量责任与保修"},
+        {"law": "最高人民法院关于审理建设工程施工合同纠纷案件适用法律问题的解释（一）", "level": "司法解释", "scope": "全国", "key_articles": [], "why": "无效合同、优先受偿权、结算"}
+      ]
+    },
+    {
+      "id": "data-security",
+      "name": "数据安全与政务数据",
+      "when": {"data_types": ["government", "important", "environmental", "traffic"]},
+      "laws": [
+        {"law": "中华人民共和国数据安全法", "level": "法律", "scope": "全国", "key_articles": ["21", "27", "29", "30", "36", "39", "40", "41"], "why": "分类分级、全流程安全、事件报告、政务数据委托处理"},
+        {"law": "中华人民共和国网络安全法", "level": "法律", "scope": "全国", "key_articles": [], "why": "网络运行安全与等级保护"}
+      ]
+    },
+    {
+      "id": "personal-info",
+      "name": "个人信息保护",
+      "when": {"personal_info": true},
+      "laws": [
+        {"law": "中华人民共和国个人信息保护法", "level": "法律", "scope": "全国", "key_articles": ["6", "13", "17", "51", "55"], "why": "最小必要、告知同意、保护措施、影响评估"}
+      ]
+    },
+    {
+      "id": "metrology",
+      "name": "计量与监测设备",
+      "when": {"measuring_instruments": true},
+      "laws": [
+        {"law": "中华人民共和国计量法", "level": "法律", "scope": "全国", "key_articles": [], "why": "计量器具检定/校准与法律责任"},
+        {"law": "中华人民共和国产品质量法", "level": "法律", "scope": "全国", "key_articles": [], "why": "产品质量责任"},
+        {"law": "中华人民共和国标准化法", "level": "法律", "scope": "全国", "key_articles": [], "why": "标准适用与强制性标准"}
+      ]
+    },
+    {
+      "id": "safety",
+      "name": "安全生产",
+      "when": {"onsite_work": true},
+      "laws": [
+        {"law": "中华人民共和国安全生产法", "level": "法律", "scope": "全国", "key_articles": [], "why": "现场施工与运维安全责任"}
+      ]
+    },
+    {
+      "id": "sme-payment",
+      "name": "中小企业款项支付",
+      "when": {"supplier_sme": true},
+      "laws": [
+        {"law": "保障中小企业款项支付条例", "level": "行政法规", "scope": "全国", "key_articles": ["8", "9", "12"], "why": "机关事业单位付款期限30/60日与不得设置不合理条件"},
+        {"law": "政府采购促进中小企业发展管理办法（财库〔2020〕46号）", "level": "规范性文件", "scope": "全国", "key_articles": [], "why": "预留份额、价格扣除、预付款"}
+      ]
+    },
+    {
+      "id": "foreign",
+      "name": "涉外因素",
+      "when": {"foreign_party": true},
+      "laws": [
+        {"law": "中华人民共和国涉外民事关系法律适用法", "level": "法律", "scope": "全国", "key_articles": [], "why": "涉外合同法律适用"},
+        {"law": "中华人民共和国出口管制法", "level": "法律", "scope": "全国", "key_articles": [], "why": "出口管制与境外提供数据限制"}
+      ]
+    },
+    {
+      "id": "ip",
+      "name": "知识产权",
+      "when": {"ip": true},
+      "laws": [
+        {"law": "中华人民共和国著作权法", "level": "法律", "scope": "全国", "key_articles": [], "why": "软件与文档著作权"},
+        {"law": "中华人民共和国专利法", "level": "法律", "scope": "全国", "key_articles": [], "why": "专利许可与侵权"},
+        {"law": "中华人民共和国商标法", "level": "法律", "scope": "全国", "key_articles": [], "why": "商标许可与侵权"},
+        {"law": "最高人民法院关于审理技术合同纠纷案件适用法律若干问题的解释", "level": "司法解释", "scope": "全国", "key_articles": [], "why": "技术成果归属与后续改进"}
+      ]
+    },
+    {
+      "id": "labor",
+      "name": "劳动与劳务",
+      "when": {"subject": ["labor", "employment"]},
+      "laws": [
+        {"law": "中华人民共和国劳动合同法", "level": "法律", "scope": "全国", "key_articles": [], "why": "劳动合同、竞业限制、服务期"},
+        {"law": "中华人民共和国劳动争议调解仲裁法", "level": "法律", "scope": "全国", "key_articles": [], "why": "仲裁前置与时效"}
+      ]
+    },
+    {
+      "id": "guarantee",
+      "name": "担保",
+      "when": {"subject": ["guarantee", "mortgage", "pledge"]},
+      "laws": [
+        {"law": "最高人民法院关于适用《中华人民共和国民法典》有关担保制度的解释", "level": "司法解释", "scope": "全国", "key_articles": [], "why": "保证、抵押、质押与公司担保"}
+      ]
+    }
+  ]
+}

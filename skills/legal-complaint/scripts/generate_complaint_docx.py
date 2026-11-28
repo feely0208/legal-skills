@@ -445,7 +445,7 @@ def generate_report(data, output_path):
 
     # 页脚声明
     add_para(doc, "", font_size=6, space_after=12)
-    add_para(doc, "本文件由AI法律文书系统生成，仅供律师参考，不构成正式法律意见。建议经执业律师复核后使用。",
+    add_para(doc, "本文件由AI法律文书系统生成，仅供律师参考，不构成正式法律意见。AI 辅助生成，需承办律师复核。",
              font_size=8, color=COLORS["light_gray"],
              alignment=WD_ALIGN_PARAGRAPH.CENTER)
     add_para(doc, f'生成时间：{datetime.now().strftime("%Y年%m月%d日 %H:%M")}',

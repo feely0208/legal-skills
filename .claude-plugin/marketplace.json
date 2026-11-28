@@ -1,0 +1,13 @@
+{
+  "name": "deepwhale-legal",
+  "owner": { "name": "feely0208" },
+  "plugins": [
+    {
+      "name": "deepwhale-legal-skills",
+      "source": "./",
+      "description": "深鲸法律技能集 v2.4.0 · 29 个法律技能：案件分诊、检索与引用核验、诉讼文书、证据阅卷、合同非诉、劳动家事、数据出境合规、涉外诉讼、赔偿计算、可视化推演。本地运行、引用可核验。",
+      "version": "2.4.0",
+      "author": { "name": "feely0208" }
+    }
+  ]
+}

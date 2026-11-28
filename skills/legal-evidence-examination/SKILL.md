@@ -11,6 +11,10 @@ description: 律师质证意见。以中国律师视角，针对对方当事人�
 
 ### 第零步：收集案件信息
 
+**先读法律档案**：先读 `~/.deepwhale/深鲸法律档案.md`。不存在时，把仓库 `templates/法律档案.md` 复制过去并逐项问：角色、立场、执业地域、行文风格、风险偏好、升级链。档案里没填的，不要假设。重点取：立场、庭前时间（决定质证意见详略）、复核人。
+
+之后再收集案件信息。
+
 在开始质证分析前，向用户确认以下信息（信息充分时直接开始）：
 
 #### 必须确认
@@ -158,68 +162,12 @@ python "<skill目录>/scripts/read_evidence.py" "证据文件路径" --output "/
 
 ### 第五步：生成JSON并输出全部文件
 
-质证分析完成后，将结果整理为 JSON（格式见下方），依次运行生成脚本。
+质证分析完成后，将结果整理为 JSON（字段结构见 `references/schema.md`），依次运行生成脚本。
 
 #### 5.1 准备质证JSON
 
-将质证结果保存到 `/tmp/examination_result.json`，格式：
-
-```json
-{
-  "title": "质证意见书——XXX诉XXX案",
-  "case_number": "（2026）XX民初XX号",
-  "court": "XX人民法院",
-  "examiner_party": "质证人姓名/公司名称",
-  "examiner_role": "plaintiff",
-  "examiner_name": "代理人姓名",
-  "submission_date": "2026年05月27日",
-  "summary": {
-    "total_evidence": 5,
-    "no_objection_count": 0,
-    "partial_objection_count": 2,
-    "full_objection_count": 3,
-    "overall_assessment": "对方提交的证据体系存在严重缺陷，多份证据真实性存疑、关联性不足，且证据之间相互矛盾，不能形成完整的证据链，不足以支持其诉讼主张。",
-    "main_issues": [
-      "多份证据系复印件/单方制作，真实性无法确认",
-      "证据X与证据Y之间内容相互矛盾",
-      "证据Z与本案待证事实缺乏关联性"
-    ],
-    "key_weaknesses": [
-      "核心证据X系复印件，无法与原件核对，不得单独作为定案依据",
-      "证人XX与对方当事人为亲属关系，其证言证明力明显不足"
-    ],
-    "conclusion": "综上，对方提交的证据不能证明其主张的事实，恳请人民法院依法审核认定，对存在瑕疵的证据不予采信。"
-  },
-  "evidence_items": [
-    {
-      "id": 1,
-      "evidence_name": "《XX合同》复印件",
-      "evidence_type": "书证",
-      "proof_purpose": "证明双方存在XX合同关系",
-      "authenticity_verdict": "无法确认",
-      "authenticity_opinion": "该证据为复印件，无法与原件核对。根据《证据规定》第61条，无法与原件核对的复印件不得单独作为定案依据。且复印件存在多处模糊不清之处，关键条款内容无法辨认。",
-      "authenticity_basis": "《最高人民法院关于民事诉讼证据的若干规定》第61条",
-      "legality_verdict": "认可",
-      "legality_opinion": "证据来源合法，取证方式无违法情形。",
-      "legality_basis": "",
-      "relevance_verdict": "认可",
-      "relevance_opinion": "该证据与本案争议的合同关系具有关联性。",
-      "relevance_basis": "",
-      "purpose_verdict": "不认可",
-      "purpose_rebuttal": "即使该证据真实，其内容仅能反映协议的部分条款，不能全面证明双方权利义务关系。且该复印件存在瑕疵，不能达到举证方的证明目的。",
-      "case_reference": "(2021)最高法民终XX号：复印件无法与原件核对且无其他证据印证的，不能作为认定案件事实的依据。",
-      "overall_opinion": "对证据1的真实性无法确认，对合法性和关联性予以认可，对证明目的不予认可。",
-      "overall_verdict": "部分异议"
-    }
-  ]
-}
-```
-
-**JSON 注意事项**：
-- 所有中文双引号必须用 `「」` 或 `『』` 代替 `""`
-- `examiner_role`: `"plaintiff"` = 原告，`"defendant"` = 被告
-- `verdict` 字段取值：`"认可"` / `"不认可"` / `"无法确认"`
-- 每份证据必须包含四维度审查（真实性、合法性、关联性、证明目的）以及综合意见
+完整 JSON 字段结构已拆分至 `references/schema.md`（单一事实源，随包提供）。
+生成 JSON 前**必须完整读取**该文件；改字段时先改 schema.md，再同步脚本。
 
 #### 5.2 确定输出文件夹
 
@@ -256,7 +204,7 @@ python "<skill目录>/scripts/convert_to_pdf.py" \
 ```
 
 **PDF 转换说明**：
-- 脚本按 `docx2pdf (需要Windows上的Word)` → `LibreOffice` → `reportlab` 的优先级尝试
+- 脚本按 `docx2pdf（需要本机安装 Word，Windows/macOS 均可）` → `LibreOffice` → `reportlab` 的优先级尝试
 - 如果 Word 已安装，优先使用 `docx2pdf` 获得最佳转换效果
 - 如果所有方法都失败，会打印安装提示，此时仅交付 DOCX、MD 和思维导图文件
 
@@ -314,6 +262,21 @@ python "<skill目录>/scripts/convert_to_pdf.py" \
 | `scripts/generate_mindmap.py` | 生成思维导图（交互式.html + FreeMind .mm） |
 | `scripts/convert_to_pdf.py` | 将DOCX转换为PDF (.pdf) |
 
+Word 输出排版：黑体标题、仿宋正文、西文 Times New Roman（脚本内置，法院文书风格）；对外公文类排版走 `chinese-doc-formatter`（GB/T 9704）。
+
 ## 参考文件
 
 `references/evidence_examination_guide.md` —— 证据质证法律框架、各类证据审查要点、原被告差异化策略、常见证据问题清单及法条汇编。撰写质证意见时务必读取。
+
+## 来源核验（引用纪律）
+
+- 本技能产出文书中每一处法条/法释/案号引用，按《深鲸法律技能集·引用与核验规范》执行（仓库 `references/引用与核验规范.md`；`--only` 单技能安装见 `_deepwhale-shared/references/`；都缺失时按本节要点执行）；
+- 正文条号用汉字（第五百七十七条），表格/JSON 用阿拉伯（第577条）；
+- 交付前跑 `legal-cite-check`（同库安装时），随附 `引用来源台账.md`；
+- 拿不准的条文写「相关条文待核」，**绝不编造条号、文号、案号**。
+
+## 不做什么
+
+- **不代当事人放弃异议**：对真实性、合法性存疑的证据，意见只列疑点与查证路径，放弃质证由当事人决定；
+- **不出庭**：本技能输出书面质证意见与发问提纲，口头质证由律师临庭把握；
+- **不对鉴定意见做技术复核**：只做程序性审查（资质、检材、程序、标准），实质复核建议申请重新鉴定或专家辅助人。

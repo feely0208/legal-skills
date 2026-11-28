@@ -208,6 +208,11 @@ def judge(item: dict, idx: dict) -> None:
     if law:
         art = item.get("article")
         count = law.get("article_count")
+        if art is not None and not count:
+            item["status"] = "UNVERIFIED"
+            item["severity"] = "warn"
+            item["note"] = "该法条文总数未收录，无法核验条号范围；请人工核对现行文本"
+            return
         if art is not None and count and art > count:
             item["status"] = "OUT_OF_RANGE"
             item["severity"] = "material"
@@ -323,6 +328,7 @@ def write_report(rows: list[dict], out: Path, index: dict) -> None:
     lines.append("")
     lines.append("> 本报告只对离线索引负责。索引未收录 ≠ 引用正确；索引内通过 ≠ 该条适用于本案。")
     lines.append("> 正式提交前仍须由承办律师核对国家法律法规数据库（flk.npc.gov.cn）原文。")
+    lines.append("AI 辅助生成，需承办律师复核。")
     out.write_text("\n".join(lines), encoding="utf-8")
 
 
@@ -389,7 +395,7 @@ def main() -> int:
 
     material = [r for r in rows if r["severity"] == "material"]
     print(f"共核验 {len(rows)} 处引用 → {outdir}")
-    print(f"  必须处理 {len(material)} 处；需人工核验 {sum(1 for r in rows if r['severity']=='warn')} 处")
+    print(f"  必须处理 {len(material)} 处；需人工核验 {sum(1 for r in rows if r['status'] in ('UNKNOWN', 'UNVERIFIED'))} 处")
     for r in material[:10]:
         print(f"  ✗ {r['file']}:{r['line']} {r['raw']} — {r['note']}")
     if material and args.strict:

@@ -234,7 +234,7 @@ def generate_md(data, output_path):
     lines.append("")
     lines.append("---")
     lines.append("")
-    lines.append(f'*本文件由AI法律阅卷系统生成，为律师内部工作文件，受律师—当事人保密特权保护。*')
+    lines.append(f'*本文件由AI法律阅卷系统生成，为律师内部工作文件，受律师—当事人保密特权保护。AI 辅助生成，需承办律师复核。*')
     lines.append(f'*生成时间：{datetime.now().strftime("%Y年%m月%d日 %H:%M")}*')
 
     content = '\n'.join(lines)

@@ -506,7 +506,7 @@ def generate_report(data, output_path):
 
     # ====== 页脚 ======
     add_para(doc, "", font_size=6, space_after=12)
-    add_para(doc, "本文件由AI法律阅卷系统生成，为律师内部工作文件，受律师—当事人保密特权保护。建议经执业律师复核后使用。",
+    add_para(doc, "本文件由AI法律阅卷系统生成，为律师内部工作文件，受律师—当事人保密特权保护。AI 辅助生成，需承办律师复核。",
              font_size=8, color=COLORS["light_gray"],
              alignment=WD_ALIGN_PARAGRAPH.CENTER)
     add_para(doc, f'生成时间：{datetime.now().strftime("%Y年%m月%d日 %H:%M")}',

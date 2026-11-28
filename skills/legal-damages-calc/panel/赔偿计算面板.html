@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>深鲸赔偿计算面板（离线 · 可手算复核）</title>
+<style>
+  :root { --ink:#1a1a1a; --muted:#6b7280; --line:#e5e7eb; --bg:#f8fafc; --card:#ffffff;
+          --red:#b91c1c; --amber:#92400e; --blue:#1d4ed8; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"PingFang SC","Microsoft YaHei",sans-serif; color:var(--ink); background:var(--bg); line-height:1.55; }
+  header { padding:16px 24px; background:var(--card); border-bottom:1px solid var(--line); }
+  header h1 { margin:0 0 4px; font-size:20px; }
+  header p { margin:0; color:var(--muted); font-size:13px; }
+  .strip { margin-top:10px; padding:8px 12px; background:#fef2f2; border:1px solid #fecaca; color:var(--red); font-size:13px; border-radius:6px; }
+  main { max-width:1080px; margin:0 auto; padding:20px 24px 60px; }
+  .tabs { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px; }
+  .tabs button { padding:8px 16px; border:1px solid var(--line); background:var(--card); border-radius:8px 8px 0 0; cursor:pointer; font-size:14px; }
+  .tabs button.active { background:var(--blue); color:#fff; border-color:var(--blue); }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:0 8px 8px 8px; padding:18px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:12px; }
+  label { display:block; font-size:13px; color:var(--muted); margin-bottom:4px; }
+  input,select { width:100%; padding:8px 10px; border:1px solid var(--line); border-radius:6px; font-size:14px; }
+  input:focus,select:focus { outline:2px solid #bfdbfe; border-color:var(--blue); }
+  .hint { font-size:12px; color:var(--muted); margin-top:3px; }
+  section h2 { font-size:15px; margin:18px 0 8px; border-left:3px solid var(--blue); padding-left:8px; }
+  table { width:100%; border-collapse:collapse; font-size:14px; margin-top:8px; }
+  th,td { border:1px solid var(--line); padding:7px 10px; text-align:left; }
+  th { background:#f1f5f9; font-weight:600; }
+  td.num { text-align:right; font-variant-numeric:tabular-nums; }
+  tr.total td { font-weight:700; background:#eff6ff; }
+  .formula { color:var(--muted); font-size:12.5px; }
+  .caveats { margin-top:14px; }
+  .caveats ul { margin:6px 0 0; padding-left:20px; font-size:13px; }
+  .caveats li { margin-bottom:4px; }
+  .lv-red { color:var(--red); font-weight:600; }
+  .lv-amber { color:var(--amber); font-weight:600; }
+  .actions { margin-top:16px; display:flex; gap:10px; flex-wrap:wrap; }
+  .actions button { padding:8px 14px; border:1px solid var(--line); background:var(--card); border-radius:6px; cursor:pointer; font-size:13px; }
+  .actions button:hover { border-color:var(--blue); color:var(--blue); }
+  footer { max-width:1080px; margin:0 auto; padding:12px 24px 40px; color:var(--muted); font-size:12px; }
+  .tabpane { display:none; } .tabpane.active { display:block; }
+  @media print { .tabs,.actions { display:none; } .card{border:none;} body{background:#fff;} }
+</style>
+</head>
+<body>
+<header>
+  <h1>深鲸赔偿计算面板</h1>
+  <p>离线单文件 · 不含任何地方标准数字 · 每项公式可手算复核 · 与 calc.py 同一口径</p>
+  <div class="strip">🔴 基数类数字（当地上年度标准、社平工资等）一律由使用者自行填报并以官方口径为准，本面板不内置、不代填；结果为可复算草稿，不构成法律意见。</div>
+</header>
+
+<main>
+  <div class="tabs">
+    <button class="active" data-tab="personal">人身损害</button>
+    <button data-tab="labor">劳动争议</button>
+    <button data-tab="interest">利息</button>
+    <button data-tab="penalty">违约金</button>
+  </div>
+
+  <!-- ============ 人身损害 ============ -->
+  <div class="tabpane active" id="personal">
+    <div class="card">
+      <section>
+        <h2>一、输入（全部由使用者填报，缺失项不计入并在提示区列出）</h2>
+        <div class="grid">
+          <div><label>医疗费 · 票据合计（元）</label><input id="p-medical" type="number" min="0" placeholder="按票据合计"><div class="hint">无医嘱对应的自费项目请单独剔除</div></div>
+          <div><label>误工 · 日薪（元）</label><input id="p-wage-d" type="number" min="0" placeholder="实际日减少收入"></div>
+          <div><label>误工 · 天数（日）</label><input id="p-wage-n" type="number" min="0" placeholder="按鉴定三期/医嘱"><div class="hint">与单位证明冲突时按证据取数</div></div>
+          <div><label>护理 · 日薪（元）</label><input id="p-care-d" type="number" min="0"></div>
+          <div><label>护理 · 完全天数（日）</label><input id="p-care-full" type="number" min="0"></div>
+          <div><label>护理 · 部分天数（日）</label><input id="p-care-part" type="number" min="0"><div class="hint">部分护理按 50% 折算（口径见下）</div></div>
+          <div><label>营养费 · 日标准（元）</label><input id="p-nutri-d" type="number" min="0"><div class="hint">标准由使用者按当地口径填报</div></div>
+          <div><label>营养 · 天数（日）</label><input id="p-nutri-n" type="number" min="0"></div>
+          <div><label>住院天数（日）</label><input id="p-hosp-n" type="number" min="0"></div>
+          <div><label>伙食补助 · 日标准（元）</label><input id="p-hosp-d" type="number" min="0"></div>
+          <div><label>残疾赔偿金 · 基数（元/年）</label><input id="p-dis-base" type="number" min="0" placeholder="受诉法院地上一年度居民人均可支配收入"><div class="hint">【待补：当地上年度标准】适用年度以法庭辩论终结时上一年度为准【待核】</div></div>
+          <div><label>伤残等级</label><select id="p-dis-grade">
+            <option value="">（无伤残/未评定）</option>
+            <option>一级</option><option>二级</option><option>三级</option><option>四级</option>
+            <option>五级</option><option>六级</option><option>七级</option><option>八级</option>
+            <option>九级</option><option selected>十级</option>
+          </select></div>
+          <div><label>定残时年龄（周岁）</label><input id="p-dis-age" type="number" min="0" max="120"></div>
+          <div><label>精神损害抚慰金（元）</label><input id="p-mental" type="number" min="0"></div>
+          <div><label>交通费 · 票据合计（元）</label><input id="p-traffic" type="number" min="0"></div>
+        </div>
+      </section>
+      <section>
+        <h2>二、计算表</h2>
+        <table id="p-table"></table>
+      </section>
+      <section class="caveats">
+        <h2>三、口径与提示</h2>
+        <ul id="p-caveats"></ul>
+      </section>
+    </div>
+  </div>
+
+  <!-- ============ 劳动争议 ============ -->
+  <div class="tabpane" id="labor">
+    <div class="card">
+      <section>
+        <h2>一、经济补偿 / 赔偿金（N 与 2N 只能择一主张）</h2>
+        <div class="grid">
+          <div><label>解除前 12 个月平均月工资（元，税前应得）</label><input id="l-wage" type="number" min="0"></div>
+          <div><label>入职日期</label><input id="l-start" type="date"></div>
+          <div><label>解除/终止日期</label><input id="l-end" type="date"></div>
+          <div><label>当地上年度职工月平均工资（元，选填）</label><input id="l-avg" type="number" min="0"><div class="hint">填报后自动做 3 倍封顶校验</div></div>
+          <div><label>主张口径</label><select id="l-mode"><option value="N">经济补偿 N</option><option value="2N">违法解除赔偿金 2N</option></select></div>
+        </div>
+      </section>
+      <section>
+        <h2>二、未订立书面合同二倍工资（合同期满后继续用工超 1 个月未续签）</h2>
+        <div class="grid">
+          <div><label>应订而未订起始日</label><input id="l-d2-start" type="date"><div class="hint">一般自期满后满 1 个月的次日起算</div></div>
+          <div><label>截止日（解除日或补签前一日）</label><input id="l-d2-end" type="date"></div>
+          <div><label>对应月工资（元）</label><input id="l-d2-wage" type="number" min="0"></div>
+        </div>
+        <div class="hint">上限 11 个月；仲裁时效按各月逐月起算的口径与按最后一个月合并计算的口径并存，以当地裁审口径为准【待核】。</div>
+      </section>
+      <section>
+        <h2>三、延时加班费（有考勤/流水对照时使用）</h2>
+        <div class="grid">
+          <div><label>加班费计算基数（元/月）</label><input id="l-ot-base" type="number" min="0"><div class="hint">基数口径各地不同，按当地裁审口径填报</div></div>
+          <div><label>工作日延时小时合计（×1.5）</label><input id="l-ot-15" type="number" min="0"></div>
+          <div><label>休息日小时合计（×2，未补休）</label><input id="l-ot-20" type="number" min="0"></div>
+          <div><label>法定节假日小时合计（×3）</label><input id="l-ot-30" type="number" min="0"></div>
+          <div><label>月计薪天数</label><input id="l-ot-days" type="number" value="21.75" step="0.01"></div>
+        </div>
+      </section>
+      <section>
+        <h2>四、计算表</h2>
+        <table id="l-table"></table>
+      </section>
+      <section class="caveats">
+        <h2>五、口径与提示</h2>
+        <ul id="l-caveats"></ul>
+      </section>
+    </div>
+  </div>
+
+  <!-- ============ 利息 ============ -->
+  <div class="tabpane" id="interest">
+    <div class="card">
+      <section>
+        <h2>一、输入</h2>
+        <div class="grid">
+          <div><label>本金（元）</label><input id="i-principal" type="number" min="0"></div>
+          <div><label>年利率（%）</label><input id="i-rate" type="number" min="0" step="0.01" placeholder="如 LPR 或约定利率"><div class="hint">【待补：现行 LPR 或合同约定】</div></div>
+          <div><label>起算日</label><input id="i-from" type="date"></div>
+          <div><label>截止日</label><input id="i-to" type="date"></div>
+          <div><label>计息基础</label><select id="i-basis"><option value="365">365 天/年</option><option value="360">360 天/年</option></select><div class="hint">判决口径不一，以受诉法院既往口径为准【待核】</div></div>
+        </div>
+      </section>
+      <section>
+        <h2>二、计算表</h2>
+        <table id="i-table"></table>
+      </section>
+      <section class="caveats">
+        <h2>三、口径与提示</h2>
+        <ul id="i-caveats"></ul>
+      </section>
+    </div>
+  </div>
+
+  <!-- ============ 违约金 ============ -->
+  <div class="tabpane" id="penalty">
+    <div class="card">
+      <section>
+        <h2>一、输入</h2>
+        <div class="grid">
+          <div><label>计算方式</label><select id="x-mode"><option value="rate">按比例（日）</option><option value="fixed">固定金额</option></select></div>
+          <div><label>基数（元，如合同额/逾期付款额）</label><input id="x-base" type="number" min="0"></div>
+          <div><label>日利率（‰/日）</label><input id="x-rate" type="number" min="0" step="0.1" placeholder="如 0.5（即日万分之五）"></div>
+          <div><label>逾期天数（日）</label><input id="x-days" type="number" min="0"></div>
+          <div><label>固定金额（元，方式选"固定"时用）</label><input id="x-fixed" type="number" min="0"></div>
+          <div><label>实际损失（元，选填，用于调减校验）</label><input id="x-loss" type="number" min="0"></div>
+        </div>
+      </section>
+      <section>
+        <h2>二、计算表</h2>
+        <table id="x-table"></table>
+      </section>
+      <section class="caveats">
+        <h2>三、口径与提示</h2>
+        <ul id="x-caveats"></ul>
+      </section>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button onclick="exportCSV()">导出当前页 CSV</button>
+    <button onclick="exportJSON()">导出当前页 JSON（供 legal-damages-calc 复算）</button>
+    <button onclick="window.print()">打印 / 存 PDF</button>
+  </div>
+</main>
+
+<footer>
+  依据：公式口径与 skills/legal-damages-calc（calc.py）一致；引用条文以现行文本为准，适用条件与当地口径由承办律师复核。<br>
+  AI 辅助生成，需承办律师复核。本面板完全离线运行，不发送任何数据。
+</footer>
+
+<script>
+// [CALC-BEGIN]
+function n(v){ const x = parseFloat(v); return isFinite(x) && x > 0 ? x : 0; }
+function fmt(x){ return x.toLocaleString("zh-CN", {minimumFractionDigits:2, maximumFractionDigits:2}); }
+
+/* 伤残赔偿金年限：20 年；60 周岁以上每增 1 岁减 1 年；75 周岁以上按 5 年 */
+function disabilityYears(age){
+  if(!age || age <= 0 || age < 60) return 20;
+  if(age >= 75) return 5;
+  return Math.max(5, 20 - Math.floor(age - 60));
+}
+const GRADE_PCT = {"一级":1.00,"二级":0.90,"三级":0.80,"四级":0.70,"五级":0.60,"六级":0.50,"七级":0.40,"八级":0.30,"九级":0.20,"十级":0.10};
+
+/* 经济补偿月数：每满 1 年 1 个月；6 个月以上不满 1 年按 1 年；不满 6 个月半个月 */
+function severanceMonths(startStr, endStr){
+  if(!startStr || !endStr) return null;
+  const s = new Date(startStr), e = new Date(endStr);
+  if(isNaN(s) || isNaN(e) || e < s) return null;
+  let months = (e.getFullYear()-s.getFullYear())*12 + (e.getMonth()-s.getMonth());
+  if(e.getDate() < s.getDate()) months -= 1;
+  if(months < 0) return 0;
+  const years = Math.floor(months/12), rem = months%12;
+  return years + (rem >= 6 ? 1 : (rem > 0 ? 0.5 : 0));
+}
+function daysBetween(a,b){ return Math.max(0, Math.round((new Date(b) - new Date(a))/86400000)); }
+function monthsBetweenInclusive(a,b){
+  if(!a || !b) return 0;
+  const s = new Date(a), e = new Date(b);
+  if(isNaN(s)||isNaN(e)||e<s) return 0;
+  return (e.getFullYear()-s.getFullYear())*12 + (e.getMonth()-s.getMonth()) + 1;
+}
+
+function computePersonal(d){
+  const rows = [], caveats = [];
+  const add = (name, formula, val, note) => { if(val > 0 || note) rows.push({name, formula, val, note}); };
+  const missing = [];
+  const med = n(d.medical);
+  add("医疗费", "票据合计", med, med>0 && !d.medical ? null : "");
+  add("误工费", `${fmt(d.wageD)} 元/日 × ${d.wageN} 日`, n(d.wageD)*n(d.wageN));
+  const careVal = n(d.careD)*(n(d.careFull) + 0.5*n(d.carePart));
+  add("护理费", `${fmt(d.careD)} 元/日 × (${d.careFull} + 0.5×${d.carePart}) 日`, careVal, n(d.carePart)>0 ? "部分护理按 50% 折算（口径提示，以法院认定为准）" : "");
+  add("营养费", `${fmt(d.nutriD)} 元/日 × ${d.nutriN} 日`, n(d.nutriD)*n(d.nutriN));
+  add("住院伙食补助费", `${fmt(d.hospD)} 元/日 × ${d.hospN} 日`, n(d.hospD)*n(d.hospN));
+  if(d.disBase > 0 && d.grade && d.age > 0){
+    const years = disabilityYears(+d.age), pct = GRADE_PCT[d.grade];
+    add("残疾赔偿金", `${fmt(d.disBase)} × ${years} 年 × ${Math.round(pct*100)}%`, n(d.disBase)*years*pct);
+    caveats.push({lv:"⚪", t:`残疾赔偿金年限：定残 ${d.age} 周岁 → ${years} 年（20 年；60 周岁以上每增 1 岁减 1 年；75 周岁以上按 5 年）。`});
+  }
+  add("精神损害抚慰金", "填报金额", n(d.mental));
+  add("交通费", "票据合计", n(d.traffic));
+  ["medical","wageD","wageN","careD","hospN","disBase"].forEach(k=>{ if(!(parseFloat(d[k])>0)) missing.push(k); });
+  caveats.unshift({lv:"🔴", t:"残疾赔偿金基数为使用者填报，须以受诉法院所在地上一年度居民人均可支配收入核定；适用年度以法庭辩论终结时上一年度为准【待核】。"});
+  if(missing.length) caveats.push({lv:"🟡", t:"以下输入缺失，对应项未计入：【待补：" + missing.join("、") + "】。"});
+  const total = rows.reduce((s,r)=>s+(r.val||0),0);
+  return {rows: rows.filter(r=>r.val>0||r.note), total, caveats};
+}
+
+function computeLabor(d){
+  const rows = [], caveats = [];
+  let wage = n(d.wage), months = severanceMonths(d.start, d.end);
+  if(wage>0 && months!=null){
+    let capped = "";
+    const avg = n(d.avg);
+    if(avg>0 && wage > 3*avg){
+      caveats.push({lv:"🟡", t:`月工资 ${fmt(wage)} 高于当地社平 3 倍（${fmt(3*avg)}）：按 3 倍计**且补偿年限同步封顶 12 年**（两限并用，劳动合同法第四十七条第二款口径，条号以现行文本为准）。`});
+      wage = 3*avg;
+      months = Math.min(months, 12);
+      capped = "（已按社平 3 倍封顶，年限同步封 12 年）";
+    }
+    const mult = d.mode === "2N" ? 2 : 1;
+    rows.push({name: mult===2?"违法解除赔偿金（2N）":"经济补偿（N）", formula:`${fmt(wage)} 元 × ${months} 个月 × ${mult}${capped}`, val: wage*months*mult});
+    if(mult===2) caveats.push({lv:"🔴", t:"N 与 2N 只能择一主张；是否构成违法解除由仲裁/法院认定，本面板按所选口径计算。"});
+  }
+  if(d.d2Start && d.d2End && n(d.d2Wage)>0){
+    const m = Math.min(monthsBetweenInclusive(d.d2Start, d.d2End), 11);
+    rows.push({name:"未订立书面合同二倍工资（另一倍）", formula:`${fmt(d.d2Wage)} 元 × ${m} 个月（上限 11 个月）`, val: n(d.d2Wage)*m});
+    if(monthsBetweenInclusive(d.d2Start,d.d2End) > 11) caveats.push({lv:"⚪", t:"未签期间超过 11 个月，已按 11 个月封顶。"});
+  }
+  const base = n(d.otBase), dayHours = base>0 ? base/(n(d.otDays)||21.75)/8 : 0;
+  const otVal = dayHours*(1.5*n(d.ot15) + 2*n(d.ot20) + 3*n(d.ot30));
+  if(otVal>0) rows.push({name:"延时加班费", formula:`时薪 ${fmt(dayHours)} × (1.5×${n(d.ot15)} + 2×${n(d.ot20)} + 3×${n(d.ot30)})`, val: otVal});
+  caveats.unshift({lv:"⚪", t:"月工资按解除或终止前 12 个月平均应得工资计（税前，含奖金、津贴、补贴）。"});
+  caveats.push({lv:"🟡", t:"加班费基数与二倍工资起算口径各地裁审不一，按当地口径填报【待核】。"});
+  return {rows, total: rows.reduce((s,r)=>s+(r.val||0),0), caveats};
+}
+
+function computeInterest(d){
+  const rows = [], caveats = [];
+  const P = n(d.principal), R = n(d.rate)/100, days = (d.from && d.to) ? daysBetween(d.from, d.to) : 0;
+  const basis = parseFloat(d.basis)||365;
+  if(P>0 && R>0 && days>0){
+    const val = P*R/basis*days;
+    rows.push({name:"利息", formula:`${fmt(P)} × ${n(d.rate)}% ÷ ${basis} × ${days} 日`, val});
+    rows.push({name:"合计（本金+利息）", formula:`本金 ${fmt(P)} + 利息`, val: P+val, isTotal:true});
+  }
+  caveats.unshift({lv:"🔴", t:"利率来源（现行 LPR / 合同约定 / 逾期利息标准）由使用者填报并自行核验【待补】。"});
+  caveats.push({lv:"⚪", t:"计息天数含头含尾或不含头口径、360/365 基础，以受诉法院既往判决口径为准【待核】。"});
+  return {rows, total: rows.filter(r=>!r.isTotal).reduce((s,r)=>s+(r.val||0),0), caveats};
+}
+
+function computePenalty(d){
+  const rows = [], caveats = [];
+  let val = 0, formula = "";
+  if(d.mode === "fixed"){ val = n(d.fixed); formula = "约定固定金额"; }
+  else if(n(d.base)>0 && n(d.rate)>0){ val = n(d.base)*(n(d.rate)/1000)*n(d.days); formula = `${fmt(d.base)} × ${d.rate}‰/日 × ${d.days} 日`; }
+  if(val>0){
+    rows.push({name:"违约金", formula, val});
+    const loss = n(d.loss);
+    if(loss>0){
+      const cap = loss*1.3;
+      rows.push({name:"调减参考线（损失+30%）", formula:`${fmt(loss)} × 1.3`, val: cap, isRef:true});
+      if(val > cap) caveats.push({lv:"🟡", t:`违约金 ${fmt(val)} 超过损失 30% 参考线 ${fmt(cap)}，存在被请求调减的风险（民法典第五百八十五条调整规则口径，条号与适用以现行文本为准）。`});
+    } else {
+      caveats.push({lv:"⚪", t:"未填实际损失，无法做调减校验；主张时建议预估损失金额对比。"});
+    }
+  }
+  return {rows, total: rows.filter(r=>!r.isRef).reduce((s,r)=>s+(r.val||0),0), caveats};
+}
+// [CALC-END]
+
+/* ---------- 渲染与交互 ---------- */
+function gradeVal(){ return document.getElementById("p-dis-grade").value; }
+function readPersonal(){
+  return { medical:document.getElementById("p-medical").value, wageD:document.getElementById("p-wage-d").value,
+    wageN:document.getElementById("p-wage-n").value, careD:document.getElementById("p-care-d").value,
+    careFull:document.getElementById("p-care-full").value, carePart:document.getElementById("p-care-part").value,
+    nutriD:document.getElementById("p-nutri-d").value, nutriN:document.getElementById("p-nutri-n").value,
+    hospN:document.getElementById("p-hosp-n").value, hospD:document.getElementById("p-hosp-d").value,
+    disBase:document.getElementById("p-dis-base").value, grade:gradeVal(),
+    age:document.getElementById("p-dis-age").value, mental:document.getElementById("p-mental").value,
+    traffic:document.getElementById("p-traffic").value };
+}
+function readLabor(){ return { wage:val("l-wage"), start:val("l-start"), end:val("l-end"), avg:val("l-avg"),
+  mode:val("l-mode"), d2Start:val("l-d2-start"), d2End:val("l-d2-end"), d2Wage:val("l-d2-wage"),
+  otBase:val("l-ot-base"), ot15:val("l-ot-15"), ot20:val("l-ot-20"), ot30:val("l-ot-30"), otDays:val("l-ot-days") }; }
+function readInterest(){ return { principal:val("i-principal"), rate:val("i-rate"), from:val("i-from"), to:val("i-to"), basis:val("i-basis") }; }
+function readPenalty(){ return { mode:val("x-mode"), base:val("x-base"), rate:val("x-rate"), days:val("x-days"), fixed:val("x-fixed"), loss:val("x-loss") }; }
+function val(id){ return document.getElementById(id).value; }
+
+function renderTable(tid, res){
+  const tb = document.getElementById(tid);
+  let html = "<tr><th>项目</th><th>公式（可手算复核）</th><th>金额（元）</th></tr>";
+  res.rows.forEach(r=>{ html += `<tr${r.isRef?' style="color:var(--muted)"':''}><td>${r.name}</td><td class="formula">${r.formula||""}${r.note?`<br>${r.note}`:""}</td><td class="num">${fmt(r.val)}</td></tr>`; });
+  html += `<tr class="total"><td colspan="2">合计（不含参考线）</td><td class="num">${fmt(res.total)}</td></tr>`;
+  tb.innerHTML = html;
+}
+function renderCaveats(cid, caveats){
+  const lvClass = c => c.lv==="🔴" ? "lv-red" : (c.lv==="🟡" ? "lv-amber" : "");
+  document.getElementById(cid).innerHTML = caveats.map(c=>`<li class="${lvClass(c)}">${c.lv} ${c.t}</li>`).join("");
+}
+function refresh(){
+  const p = computePersonal(readPersonal());   renderTable("p-table", p); renderCaveats("p-caveats", p.caveats);
+  const l = computeLabor(readLabor());         renderTable("l-table", l); renderCaveats("l-caveats", l.caveats);
+  const i = computeInterest(readInterest());   renderTable("i-table", i); renderCaveats("i-caveats", i.caveats);
+  const x = computePenalty(readPenalty());     renderTable("x-table", x); renderCaveats("x-caveats", x.caveats);
+}
+document.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click",()=>{
+  document.querySelectorAll(".tabs button").forEach(x=>x.classList.remove("active"));
+  document.querySelectorAll(".tabpane").forEach(x=>x.classList.remove("active"));
+  b.classList.add("active");
+  document.getElementById(b.dataset.tab).classList.add("active");
+}));
+document.querySelectorAll("input,select").forEach(el=>el.addEventListener("input", refresh));
+document.addEventListener("DOMContentLoaded", refresh); refresh();
+
+/* ---------- 导出 ---------- */
+let lastResult = {};
+function collectActive(){
+  const t = document.querySelector(".tabs button.active").dataset.tab;
+  if(t==="personal"){ const r = computePersonal(readPersonal()); lastResult = {tab:"人身损害", inputs:readPersonal(), ...r}; }
+  if(t==="labor"){ const r = computeLabor(readLabor()); lastResult = {tab:"劳动争议", inputs:readLabor(), ...r}; }
+  if(t==="interest"){ const r = computeInterest(readInterest()); lastResult = {tab:"利息", inputs:readInterest(), ...r}; }
+  if(t==="penalty"){ const r = computePenalty(readPenalty()); lastResult = {tab:"违约金", inputs:readPenalty(), ...r}; }
+  return lastResult;
+}
+function download(name, content, mime){
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([content], {type:mime}));
+  a.download = name; a.click(); URL.revokeObjectURL(a.href);
+}
+function exportCSV(){
+  const r = collectActive();
+  const lines = ["项目,公式,金额(元)", ...r.rows.map(x=>`"${x.name}","${(x.formula||"").replace(/"/g,'""')}",${x.val.toFixed(2)}`),
+                 `"合计（不含参考线）","",${r.total.toFixed(2)}`];
+  download(`赔偿计算表-${r.tab}-${new Date().toISOString().slice(0,10)}.csv`,
+           "\uFEFF" + lines.join("\n"), "text/csv;charset=utf-8");
+}
+function exportJSON(){
+  const r = collectActive();
+  r._meta = { generatedBy:"深鲸赔偿计算面板", date:new Date().toISOString().slice(0,10),
+              note:"可复算草稿；正式主张前由承办律师复核当地标准与证据" };
+  download(`赔偿计算-${r.tab}-${r._meta.date}.json`, JSON.stringify(r, null, 2), "application/json");
+}
+</script>
+</body>
+</html>
